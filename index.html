@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>知心运动 · 健身规划助手</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #0a1928;  /* 深蓝背景 */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 750px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .app-header {
+            background: white;
+            padding: 20px 24px 8px 24px;
+            border-bottom: 2px solid #ff9800;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0a2e5c, #ff6d00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .question-counter {
+            font-size: 0.85rem;
+            color: #ff9800;
+            font-weight: 700;
+            background: #fff2e0;
+            padding: 5px 14px;
+            border-radius: 40px;
+        }
+
+        .progress-area {
+            padding: 0 24px 12px 24px;
+        }
+        .progress-bar-bg {
+            background-color: #e2e8f0;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background-color: #ff9800;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.25s ease;
+        }
+
+        .quiz-card {
+            padding: 24px 24px 36px 24px;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0a2e5c;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+        .ref-source {
+            font-size: 0.7rem;
+            color: #ff9800;
+            margin-bottom: 28px;
+            border-left: 3px solid #ffb347;
+            padding-left: 10px;
+            background: #fff8f0;
+            border-radius: 0 12px 12px 0;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 20px 0 32px;
+        }
+        .option-item {
+            background: #fefefe;
+            border: 2px solid #e0e7ed;
+            border-radius: 60px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item.selected {
+            border-color: #ff9800;
+            background: #fff5e8;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.15);
+        }
+        .option-radio {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            margin-right: 14px;
+            position: relative;
+            cursor: pointer;
+            background: white;
+        }
+        .option-radio:checked {
+            border-color: #ff9800;
+            background-color: #ff9800;
+            box-shadow: inset 0 0 0 4px white;
+        }
+        .option-label {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e293b;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 15px;
+        }
+        .btn {
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f1f5f9;
+            color: #0f3b5c;
+        }
+        .btn-primary {
+            background: #ff9800;
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+        }
+        .btn-primary:hover {
+            background: #e68600;
+            transform: scale(0.98);
+        }
+        .btn-outline {
+            border: 1px solid #ff9800;
+            background: white;
+            color: #ff9800;
+        }
+        .btn-outline:hover {
+            background: #fff0e0;
+        }
+
+        .result-container {
+            padding: 28px 24px 48px;
+        }
+        .fitness-badge {
+            display: inline-block;
+            background: #ff9800;
+            padding: 6px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 800;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 28px 0 12px 0;
+            color: #0a2e5c;
+            border-left: 5px solid #ff9800;
+            padding-left: 14px;
+        }
+        .radar-wrapper {
+            max-width: 320px;
+            margin: 20px auto;
+        }
+        .advice-card {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 18px;
+            margin: 16px 0;
+            border: 1px solid #ffe0b5;
+        }
+        .week-table, .month-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .week-table th, .week-table td, .month-table th, .month-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 0.85rem;
+            vertical-align: top;
+        }
+        .week-table th {
+            background: #ffedd5;
+            color: #9b4a00;
+            font-weight: 700;
+        }
+        .reason-text {
+            background: #fef3e8;
+            padding: 20px;
+            border-radius: 24px;
+            line-height: 1.6;
+            color: #2d3e50;
+            margin: 24px 0;
+            font-size: 0.95rem;
+        }
+        .footer-bar {
+            margin-top: 40px;
+            text-align: center;
+            border-top: 1px solid #ffdec2;
+            padding-top: 24px;
+            color: #ff8c42;
+            font-size: 0.8rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 550px) {
+            .quiz-card {
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .btn {
+                padding: 10px 20px;
+            }
+        }
+        .personal-tip {
+            background: #fff2e5;
+            border-radius: 20px;
+            padding: 12px 18px;
+            list-style: none;
+        }
+        .personal-tip li {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="app-header">
+        <div class="logo">知心运动</div>
+        <div class="question-counter" id="questionCounter">1/30</div>
+    </div>
+    <div class="progress-area">
+        <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="quizPanel">
+        <div class="quiz-card" id="quizCard">
+            <div class="question-text" id="questionText">加载中...</div>
+            <div class="ref-source" id="refSource"></div>
+            <div class="options-list" id="optionsContainer"></div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline" id="prevBtn">◀ 上一题</button>
+                <button class="btn btn-primary" id="nextBtn">下一题 ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPanel" class="result-container hidden"></div>
+</div>
+
+<script>
+    // ---------- 30道健身测评题目 (覆盖目标、体能、频率、时间、器械、伤病史、睡眠、恢复、偏好、动机等) ----------
+    // 每个题目映射到5个维度: strength, cardio, flexibility, recovery, motivation
+    // 维度得分范围0-100，后续归一化
+
+    // 选项辅助
+    const threeLevel = [
+        { text: "较差 / 几乎不能", val: 1 },
+        { text: "一般 / 有时可以", val: 2 },
+        { text: "良好 / 经常", val: 3 },
+        { text: "优秀 / 总是", val: 4 }
+    ];
+    const freqLevel = [
+        { text: "0次/周", val: 1 },
+        { text: "1-2次/周", val: 2 },
+        { text: "3-4次/周", val: 3 },
+        { text: "5次及以上/周", val: 4 }
+    ];
+    const timeLevel = [
+        { text: "少于20分钟", val: 1 },
+        { text: "20-40分钟", val: 2 },
+        { text: "40-60分钟", val: 3 },
+        { text: "60分钟以上", val: 4 }
+    ];
+    const goalOptions = [
+        { text: "减脂 / 降低体脂", val: "fat_loss" },
+        { text: "增肌 / 增加围度", val: "muscle_gain" },
+        { text: "塑形 / 提升线条", val: "shaping" },
+        { text: "康复/改善体质", val: "rehab" }
+    ];
+    const injuryOptions = [
+        { text: "无运动损伤史", val: 1 },
+        { text: "有过轻微损伤，现已恢复", val: 2 },
+        { text: "存在慢性劳损（如膝/腰）", val: 3 },
+        { text: "近期受伤未痊愈", val: 4 }
+    ];
+    const equipOptions = [
+        { text: "无器械，仅自重", val: 1 },
+        { text: "哑铃/弹力带等基础", val: 2 },
+        { text: "健身房全套器械", val: 3 },
+        { text: "家庭多功能设备", val: 4 }
+    ];
+    const sleepOptions = [
+        { text: "<5小时", val: 1 },
+        { text: "5-6小时", val: 2 },
+        { text: "6-8小时", val: 3 },
+        { text: ">8小时", val: 4 }
+    ];
+    const motivationOptions = [
+        { text: "外部压力驱动", val: 1 },
+        { text: "偶尔主动", val: 2 },
+        { text: "较强内在动力", val: 3 },
+        { text: "极度热爱自律", val: 4 }
+    ];
+
+    // 题目数组
+    const QUESTIONS = [];
+
+    function addQuestion(text, options, ref, dimFunc) {
+        QUESTIONS.push({ text, options, ref, dimFunc });
+    }
+
+    // 维度增量模板
+    const strengthOnly = (v) => ({ strength: v*1.2, cardio: 0, flexibility: 0, recovery: 0.1*v, motivation: 0 });
+    const cardioOnly = (v) => ({ strength: 0, cardio: v*1.3, flexibility: 0.1*v, recovery: 0.2*v, motivation: 0 });
+    const flexibilityOnly = (v) => ({ strength: 0, cardio: 0, flexibility: v*1.4, recovery: v*0.2, motivation: 0 });
+    const recoveryOnly = (v) => ({ strength: 0, cardio: 0, flexibility: 0, recovery: v*1.2, motivation: v*0.3 });
+    const motivationOnly = (v) => ({ strength: 0, cardio: 0, flexibility: 0, recovery: v*0.2, motivation: v*1.5 });
+    const fullAthletic = (v) => ({ strength: v*0.7, cardio: v*0.7, flexibility: v*0.6, recovery: v*0.4, motivation: v*0.6 });
+
+    // 1. 运动目标
+    addQuestion("您最主要的运动目标是什么？", goalOptions, "参考：ACSM 运动测试与处方指南（第11版）·目标设定", (v) => ({ strength:0, cardio:0, flexibility:0, recovery:0, motivation:0 }));
+    // 2. 当前体能自评
+    addQuestion("您如何评价自己目前的体能水平？", threeLevel, "参考：NSCA 体能训练概论（第2版）·基础评估", (v) => fullAthletic(v));
+    // 3. 运动频率
+    addQuestion("过去一个月，您每周平均运动几次？", freqLevel, "参考：ACSM 体力活动指南", (v) => ({ strength: v*0.8, cardio: v*0.9, flexibility: v*0.5, recovery: v*0.3, motivation: v*0.7 }));
+    // 4. 单次运动时长
+    addQuestion("您通常每次运动多长时间？", timeLevel, "参考：NSCA 训练变量设计", (v) => ({ strength: v*0.7, cardio: v*0.8, flexibility: v*0.6, recovery: 0, motivation: v*0.5 }));
+    // 5. 可用器械
+    addQuestion("您目前可使用的健身器械情况？", equipOptions, "参考：家庭健身指南 · ACSM", (v) => ({ strength: v*0.9, cardio: v*0.5, flexibility: 0, recovery: 0, motivation: v*0.3 }));
+    // 6. 运动损伤史
+    addQuestion("您是否有运动损伤史或慢性疼痛？", injuryOptions, "参考：运动康复原则 · ACSM", (v) => ({ strength: -0.2*v, cardio: -0.1*v, flexibility: -0.3*v, recovery: -0.5*v, motivation: -0.2*v }));
+    // 7. 睡眠质量
+    addQuestion("您平均每晚睡眠时长？", sleepOptions, "参考：运动心理学（Richard H. Cox）·恢复", (v) => ({ strength: 0.2*v, cardio: 0.2*v, flexibility: 0.1*v, recovery: v*1.1, motivation: v*0.4 }));
+    // 8. 肌肉力量水平（深蹲/俯卧撑自评）
+    addQuestion("您完成俯卧撑或深蹲的能力？", threeLevel, "参考：NSCA 力量评估", (v) => strengthOnly(v));
+    // 9. 心肺耐力（跑步/爬楼梯）
+    addQuestion("您持续慢跑15分钟或爬5层楼梯的轻松程度？", threeLevel, "参考：ACSM 有氧能力分级", (v) => cardioOnly(v));
+    // 10. 柔韧性（体前屈自评）
+    addQuestion("您手指触地或体前屈的柔韧程度？", threeLevel, "参考：柔韧评估指南 · NSCA", (v) => flexibilityOnly(v));
+    // 11. 恢复能力（运动后肌肉酸痛天数）
+    addQuestion("运动后肌肉酸痛通常持续多久？", [{text:">3天",val:1},{text:"2-3天",val:2},{text:"1-2天",val:3},{text:"<1天",val:4}], "参考：运动恢复策略", (v) => recoveryOnly(v));
+    // 12. 运动偏好（有氧/力量/柔韧）
+    addQuestion("您最喜欢的运动类型？", [{text:"有氧（跑步/游泳）",val:1},{text:"力量训练（举铁）",val:2},{text:"柔韧/瑜伽/普拉提",val:3},{text:"混合/球类",val:4}], "参考：运动心理学 偏好与坚持", (v) => {
+        if(v===1) return cardioOnly(3);
+        if(v===2) return strengthOnly(3);
+        if(v===3) return flexibilityOnly(3);
+        return fullAthletic(2.5);
+    });
+    // 13. 训练动机强度
+    addQuestion("您对坚持规律运动的自我驱动力？", motivationOptions, "参考：运动心理学（Richard H. Cox）", (v) => motivationOnly(v));
+    // 14. 可支配训练时间（每周总小时）
+    addQuestion("您每周能用于运动的总时间？", [{text:"<1小时",val:1},{text:"1-2小时",val:2},{text:"2-4小时",val:3},{text:">4小时",val:4}], "参考：ACSM 时间管理", (v) => ({ strength: v*0.5, cardio: v*0.6, flexibility: v*0.4, recovery: v*0.2, motivation: v*0.8 }));
+    // 15. 运动环境偏好（室内/室外）
+    addQuestion("您更倾向的训练环境？", [{text:"室内居家",val:1},{text:"健身房",val:2},{text:"户外",val:3},{text:"混合",val:4}], "参考：环境运动心理学", (v) => ({ motivation: v*0.5, strength:0, cardio:0.3*v, flexibility:0.2*v }));
+    // 16. 过去运动经历
+    addQuestion("您过去一年是否有持续3个月以上的规律运动习惯？", [{text:"从未",val:1},{text:"断断续续",val:2},{text:"基本保持",val:3},{text:"一直坚持",val:4}], "参考：NSCA 训练适应性", (v) => fullAthletic(v*0.7));
+    // 17. 静息心率/自我恢复感知
+    addQuestion("您早晨起床静息心率感觉（或自我恢复感）？", [{text:"明显偏高/疲劳",val:1},{text:"略高",val:2},{text:"正常",val:3},{text:"精力充沛",val:4}], "参考：ACSM 过度训练识别", (v) => recoveryOnly(v));
+    // 18. 力量训练经验（动作熟悉度）
+    addQuestion("您对深蹲、硬拉、卧推等动作的熟悉程度？", threeLevel, "参考：NSCA 抗阻训练技术", (v) => strengthOnly(v));
+    // 19. 有氧耐力（最大摄氧量感知）
+    addQuestion("您进行中等强度有氧（快走/慢跑）能持续多久？", [{text:"<10分钟",val:1},{text:"10-20分钟",val:2},{text:"20-40分钟",val:3},{text:">40分钟",val:4}], "参考：ACSM 心肺耐力分级", (v) => cardioOnly(v));
+    // 20. 柔韧训练习惯
+    addQuestion("您每周进行拉伸/瑜伽等柔韧练习的频率？", freqLevel, "参考：柔韧训练指南", (v) => flexibilityOnly(v));
+    // 21. 精神压力水平
+    addQuestion("您近期感受到的精神压力程度？", [{text:"极高",val:1},{text:"较高",val:2},{text:"一般",val:3},{text:"较低",val:4}], "参考：运动心理学 压力与恢复", (v) => ({ recovery: v*0.9, motivation: v*0.5 }));
+    // 22. 运动社交支持
+    addQuestion("您是否有伙伴或教练一起训练？", [{text:"独自训练",val:1},{text:"偶尔有伙伴",val:2},{text:"经常有伙伴",val:3},{text:"有专业教练",val:4}], "参考：运动行为坚持性", (v) => motivationOnly(v*0.8));
+    // 23. 日常活动量（步数/体力劳动）
+    addQuestion("您日常工作和生活活动量（非刻意运动）？", [{text:"久坐为主",val:1},{text:"轻度走动",val:2},{text:"中度体力",val:3},{text:"高强度体力",val:4}], "参考：总能耗评估", (v) => ({ cardio: v*0.6, recovery: v*0.2, motivation: v*0.3 }));
+    // 24. 核心力量自评（平板支撑时间）
+    addQuestion("您平板支撑能坚持多久？", [{text:"<30秒",val:1},{text:"30-60秒",val:2},{text:"1-2分钟",val:3},{text:">2分钟",val:4}], "参考：核心稳定性评估", (v) => strengthOnly(v*0.8));
+    // 25. 运动损伤预防意识
+    addQuestion("您运动前热身和运动后拉伸的习惯？", threeLevel, "参考：ACSM 损伤预防", (v) => ({ flexibility: v*1.0, recovery: v*0.6, motivation: v*0.4 }));
+    // 26. 爆发力/敏捷自评
+    addQuestion("您进行跳跃、短距离冲刺的敏捷性？", threeLevel, "参考：NSCA 爆发力评估", (v) => strengthOnly(v*0.9));
+    // 27. 对运动计划的遵从意愿
+    addQuestion("您愿意按照既定计划执行的配合度？", motivationOptions, "参考：运动行为改变理论", (v) => motivationOnly(v));
+    // 28. 训练多样性偏好
+    addQuestion("您更喜欢单一运动还是多样化训练？", [{text:"单一重复",val:1},{text:"2-3种交替",val:2},{text:"多样交叉",val:3},{text:"每天都不同",val:4}], "参考：运动坚持性研究", (v) => ({ motivation: v*0.6, strength: 0.2*v, cardio:0.2*v }));
+    // 29. 健身知识水平
+    addQuestion("您对健身基础原理（超量恢复、渐进负荷）的了解程度？", threeLevel, "参考：NSCA 基础理论", (v) => ({ strength: v*0.5, cardio:0.3*v, recovery: v*0.4, motivation: v*0.7 }));
+    // 30. 整体运动信心
+    addQuestion("您对自己达成健身目标的信心有多少？", [{text:"很低",val:1},{text:"一般",val:2},{text:"较高",val:3},{text:"非常高",val:4}], "参考：运动心理学 自我效能", (v) => motivationOnly(v*1.2));
+
+    console.assert(QUESTIONS.length === 30, "题目数量错误");
+
+    // 全局变量
+    let currentIndex = 0;
+    let selectedAnswers = new Array(30).fill(null);
+    let userGoal = "fat_loss";      // 默认减脂
+    let dimensionScores = { strength:0, cardio:0, flexibility:0, recovery:0, motivation:0 };
+
+    // DOM
+    const quizPanel = document.getElementById("quizPanel");
+    const resultPanel = document.getElementById("resultPanel");
+    const questionText = document.getElementById("questionText");
+    const refSource = document.getElementById("refSource");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const counterSpan = document.getElementById("questionCounter");
+    const progressFill = document.getElementById("progressFill");
+
+    function renderCurrent() {
+        const q = QUESTIONS[currentIndex];
+        questionText.innerText = q.text;
+        refSource.innerText = q.ref;
+        const selectedVal = selectedAnswers[currentIndex];
+        const optionsHtml = q.options.map((opt, idx) => {
+            const isChecked = (selectedVal === opt.val);
+            return `
+                <div class="option-item ${isChecked ? 'selected' : ''}" data-val="${opt.val}">
+                    <input type="radio" name="question" class="option-radio" value="${opt.val}" id="opt_${idx}" ${isChecked ? 'checked' : ''}>
+                    <label class="option-label" for="opt_${idx}">${opt.text}</label>
+                </div>
+            `;
+        }).join('');
+        optionsContainer.innerHTML = optionsHtml;
+        // 绑定点击
+        document.querySelectorAll('.option-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const radio = item.querySelector('input[type="radio"]');
+                if(radio) {
+                    radio.checked = true;
+                    const val = radio.value;
+                    selectedAnswers[currentIndex] = val;
+                    document.querySelectorAll('.option-item').forEach(oi => oi.classList.remove('selected'));
+                    item.classList.add('selected');
+                }
+            });
+        });
+        document.querySelectorAll('.option-radio').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                selectedAnswers[currentIndex] = e.target.value;
+                document.querySelectorAll('.option-item').forEach(oi => oi.classList.remove('selected'));
+                e.target.closest('.option-item').classList.add('selected');
+            });
+        });
+        updateHeaderProgress();
+    }
+
+    function updateHeaderProgress() {
+        counterSpan.innerText = `${currentIndex+1}/${QUESTIONS.length}`;
+        const percent = ((currentIndex+1) / QUESTIONS.length) * 100;
+        progressFill.style.width = `${percent}%`;
+    }
+
+    // 计算维度得分及画像
+    function computeFullReport() {
+        let dims = { strength:0, cardio:0, flexibility:0, recovery:0, motivation:0 };
+        for(let i=0; i<QUESTIONS.length; i++) {
+            const rawVal = selectedAnswers[i];
+            if(rawVal === null || rawVal === undefined) continue;
+            if(i === 0) { userGoal = rawVal; continue; }  // 目标题目
+            const numericVal = parseFloat(rawVal);
+            if(isNaN(numericVal)) continue;
+            const dimFunc = QUESTIONS[i].dimFunc;
+            if(dimFunc) {
+                const add = dimFunc(numericVal);
+                dims.strength += add.strength || 0;
+                dims.cardio += add.cardio || 0;
+                dims.flexibility += add.flexibility || 0;
+                dims.recovery += add.recovery || 0;
+                dims.motivation += add.motivation || 0;
+            }
+        }
+        // 归一化0-100 (理论最大经验值)
+        const maxNorm = { strength:45, cardio:42, flexibility:38, recovery:40, motivation:48 };
+        let norm = {};
+        for(let k in dims) {
+            let maxV = maxNorm[k] || 40;
+            let score = Math.min(100, Math.max(0, (dims[k]/maxV)*100));
+            norm[k] = Math.round(score);
+        }
+        dimensionScores = norm;
+        // 确定健身画像 (基于目标 + 优势维度)
+        let profile = "";
+        if(userGoal === "muscle_gain") profile = "力量增肌型";
+        else if(userGoal === "fat_loss") profile = "耐力减脂型";
+        else if(userGoal === "shaping") profile = "综合塑形型";
+        else if(userGoal === "rehab") profile = "康复调理型";
+        else profile = "综合塑形型";
+        // 如果力量维度明显高于其他且目标为减脂，仍可微调，但保持简单
+        if(norm.strength > 75 && userGoal === "fat_loss") profile = "力量减脂混合型";
+        if(norm.cardio > 75 && userGoal === "muscle_gain") profile = "耐力增肌混合型";
+        return { dims: norm, profile, userGoal };
+    }
+
+    // 一周训练规划表格
+    function generateWeekPlan(profile, dims, userGoal) {
+        const days = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+        let plans = [];
+        if(profile.includes("力量增肌")) {
+            plans = ["上肢推+拉", "下肢力量", "休息/主动恢复", "胸+三头", "背+二头", "下肢+核心", "放纵日/低强度有氧"];
+        } else if(profile.includes("耐力减脂")) {
+            plans = ["中等强度有氧40min", "HIIT 20min", "力量循环+有氧", "长时间耐力训练", "间歇跑/游泳", "全身循环训练", "主动恢复/散步"];
+        } else if(profile.includes("综合塑形")) {
+            plans = ["全身整合训练", "瑜伽/普拉提", "力量+有氧混合", "核心强化", "搏击/体能", "户外骑行", "休息+筋膜放松"];
+        } else {
+            plans = ["关节活动+低强度有氧", "基础力量恢复", "拉伸+平衡", "功能性训练", "水中/低冲击", "核心稳定", "完全休息"];
+        }
+        // 根据恢复能力微调
+        if(dims.recovery < 40) plans = plans.map(p => p + " (减量/低强度)");
+        let rows = "";
+        for(let i=0;i<7;i++) rows += `<tr><th>${days[i]}</th><td>${plans[i] || plans[0]}</td></tr>`;
+        return `<table class="week-table"><thead><tr><th>日期</th><th>训练内容</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    // 一个月分阶段规划
+    function generateMonthPlan(profile, dims) {
+        let stages = [];
+        if(profile.includes("力量增肌")) {
+            stages = ["第一周: 动作学习+基础肌耐力", "第二周: 渐进负荷，4组×8-12次", "第三周: 分化训练强化，增加强度", "第四周: 冲击最大力量或减载周"];
+        } else if(profile.includes("耐力减脂")) {
+            stages = ["第一周: 建立有氧基础，每周3-4次", "第二周: 加入HIIT，提高代谢", "第三周: 延长耐力时间，控制心率", "第四周: 混氧训练，突破平台"];
+        } else if(profile.includes("综合塑形")) {
+            stages = ["第一周: 全身适应，动作模式纠正", "第二周: 增加训练频率，超级组", "第三周: 循环训练，提升体能", "第四周: 强度峰值，测量体态变化"];
+        } else {
+            stages = ["第一周: 低冲击康复激活", "第二周: 强化薄弱肌群", "第三周: 功能性整合", "第四周: 回归日常训练评估"];
+        }
+        if(dims.recovery < 35) stages = stages.map(s => s + " (加强睡眠营养恢复)");
+        let rows = "";
+        stages.forEach((stage, idx) => { rows += `<tr><th>第${idx+1}周</th><td>${stage}</td></tr>`; });
+        return `<table class="month-table"><thead><tr><th>阶段</th><th>训练调整方向</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    // 个性化训练建议 + 推荐运动类型
+    function genPersonalTips(dims, profile, userGoal) {
+        let tips = [];
+        if(dims.strength < 55) tips.push("🏋️ 增加力量训练频率，每周2-3次复合动作（深蹲/卧推）");
+        if(dims.cardio < 55) tips.push("❤️ 提升心肺耐力，从快走/慢跑开始，每周累计150分钟");
+        if(dims.flexibility < 45) tips.push("🧘 加入动态拉伸或瑜伽，改善关节活动度");
+        if(dims.recovery < 40) tips.push("😴 优先保证7-8小时睡眠，训练后补充蛋白质");
+        if(dims.motivation < 50) tips.push("🎯 设定短期小目标，记录进步，寻找训练伙伴");
+        if(userGoal === "fat_loss" && dims.cardio > 65) tips.push("🔥 减脂期可尝试16:8间歇性断食配合晨间空腹有氧");
+        if(profile.includes("增肌") && dims.strength > 70) tips.push("🍗 增肌期热量盈余300-500大卡，每公斤体重摄入1.6g蛋白质");
+        if(tips.length < 3) tips.push("💪 保持规律，每周至少休息一天，避免过度训练");
+        // 推荐运动类型
+        let recSports = "";
+        if(dims.cardio > dims.strength) recSports = "🏃 推荐运动：慢跑、游泳、动感单车";
+        else if(dims.strength > dims.cardio) recSports = "🏋️ 推荐运动：力量器械、哑铃训练、自重循环";
+        else recSports = "⚡ 推荐运动：HIIT、综合体能、CrossFit";
+        tips.push(recSports);
+        return tips.slice(0,5);
+    }
+
+    function showResult() {
+        const report = computeFullReport();
+        const weekTable = generateWeekPlan(report.profile, report.dims, report.userGoal);
+        const monthTable = generateMonthPlan(report.profile, report.dims);
+        const personalTips = genPersonalTips(report.dims, report.profile, report.userGoal);
+        const radarData = [report.dims.strength, report.dims.cardio, report.dims.flexibility, report.dims.recovery, report.dims.motivation];
+        
+        const reasonText = `【规划依据】根据ACSM与NSCA指南，您的健身画像为「${report.profile}」，目标导向${report.userGoal==='muscle_gain'?'增肌':report.userGoal==='fat_loss'?'减脂':report.userGoal==='shaping'?'塑形':'康复调理'}。雷达图显示，${report.dims.strength>65?'力量基础较好':'力量需加强'}，${report.dims.cardio>65?'心肺耐力佳':'有氧待提升'}，恢复能力${report.dims.recovery>60?'良好':'需更多睡眠与营养'}。一周训练安排遵循“超量恢复”原则，将大肌群训练与有氧交叉，周六设置低强度/放纵日提升依从性；一个月分阶段从适应到进阶，逐步增加强度并安排减载周，符合运动适应性模型。所有建议基于科学证据，确保安全有效。`;
+
+        const resultHtml = `
+            <div style="text-align:center"><span class="fitness-badge">🏆 您的健身画像 · ${report.profile}</span></div>
+            <div class="radar-wrapper"><canvas id="radarChart" width="300" height="300"></canvas></div>
+            <div class="ref-source" style="text-align:center; margin-bottom:10px;">📚 测评依据：《ACSM 运动测试与处方指南（第11版）》、《NSCA 体能训练概论（第2版）》、《运动心理学》（Richard H. Cox 著）</div>
+            <div class="section-title">📈 针对性训练建议</div>
+            <ul class="personal-tip">${personalTips.map(tip => `<li>✅ ${tip}</li>`).join('')}</ul>
+            <div class="section-title">🗓️ 未来一周训练规划表</div>
+            ${weekTable}
+            <div class="section-title">📆 未来一个月阶段性计划</div>
+            ${monthTable}
+            <div class="reason-text"><strong>📖 规划详细原因</strong><br>${reasonText}</div>
+            <div class="footer-bar">
+                <div>📢 公众号：@您的知心测试 · 科学健身陪伴</div>
+                <div class="action-buttons">
+                    <button class="btn btn-outline" id="restartTestBtn">🔄 重新测试</button>
+                </div>
+                <div style="margin-top:16px;">💪 坚持四周，重新测评见证改变！</div>
+            </div>
+        `;
+        resultPanel.innerHTML = resultHtml;
+        quizPanel.classList.add("hidden");
+        resultPanel.classList.remove("hidden");
+        new Chart(document.getElementById("radarChart"), {
+            type: 'radar',
+            data: { labels: ["肌肉力量", "心肺耐力", "柔韧协调", "恢复能力", "运动动机"], datasets: [{ label: '您的得分', data: radarData, backgroundColor: 'rgba(255, 152, 0, 0.2)', borderColor: '#ff9800', borderWidth: 2, pointBackgroundColor: '#e67e00' }] },
+            options: { responsive: true, maintainAspectRatio: true, scales: { r: { min: 0, max: 100, ticks: { stepSize: 20 } } } }
+        });
+        document.getElementById("restartTestBtn")?.addEventListener("click", () => location.reload());
+    }
+
+    function nextOrSubmit() {
+        if(selectedAnswers[currentIndex] === null || selectedAnswers[currentIndex] === undefined) {
+            alert("请先选择当前题目的选项");
+            return;
+        }
+        if(currentIndex < QUESTIONS.length-1) {
+            currentIndex++;
+            renderCurrent();
+        } else {
+            if(confirm("已完成全部30道专业题目，确认提交并生成健身规划报告？")) {
+                showResult();
+            }
+        }
+    }
+    function prev() {
+        if(currentIndex > 0) {
+            currentIndex--;
+            renderCurrent();
+        } else alert("已是第一题");
+    }
+    prevBtn.addEventListener("click", prev);
+    nextBtn.addEventListener("click", nextOrSubmit);
+    renderCurrent();
+</script>
+</body>
+</html>
